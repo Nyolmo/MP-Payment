@@ -1,0 +1,76 @@
+{% load static %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M-Pesa Payment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white shadow-xl rounded-2xl p-8 w-full max-w-sm">
+        
+        <h2 class="text-2xl font-bold text-center text-green-600 mb-6">
+           M-PESA PAYMENT
+        </h2>
+
+        <form method="POST" action="" class="space-y-5" onsubmit="showSpinner()">
+            {% csrf_token %}
+
+           
+            <div>
+                <label class="block text-gray-700 mb-1 font-medium">Phone Number</label>
+                <input 
+                    type="text"
+                    name="phone"
+                    placeholder="e.g 0712345678"
+                    class="w-full border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none"
+                    required
+                />
+            </div>
+
+        
+            <div>
+                <label class="block text-gray-700 mb-1 font-medium">Amount</label>
+                <input 
+                    type="number" 
+                    name="amount" 
+                    placeholder="Amount in KES"
+                    class="w-full border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none" 
+                    min="1"
+                    required
+                />
+            </div>
+
+          
+            <button id="payBtn"
+                type="submit"
+                class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-lg transition duration-200 flex items-center justify-center"
+            >
+                <span id="payText">Pay Now</span>
+                <svg id="spinner" class="hidden animate-spin ml-2 h-5 w-5 text-white"
+                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" 
+                          d="M4 12a8 8 0 018-8v8H4z">
+                    </path>
+                </svg>
+            </button>
+
+        </form>
+    </div>
+
+<script>
+function showSpinner() {
+    document.getElementById("payText").classList.add("hidden");
+    document.getElementById("spinner").classList.remove("hidden");
+    document.getElementById("payBtn").disabled = true;
+}
+</script>
+
+</body>
+</html>
