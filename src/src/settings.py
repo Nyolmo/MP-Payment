@@ -85,6 +85,14 @@ DATABASES = {
 }
 
 
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "unstylized-ornithological-sina.ngrok-free.dev",  
+]
+
+
+
 # Password validation
 # https://docs.djangoproject.com/en/5.0/ref/settings/#auth-password-validators
 

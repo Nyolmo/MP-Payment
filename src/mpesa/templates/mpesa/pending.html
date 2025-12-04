@@ -1,0 +1,38 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M-Pesa Payment Pending</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <div class="bg-white shadow-xl rounded-2xl p-8 w-full max-w-sm text-center">
+        
+        <!-- Spinner -->
+        <div class="flex justify-center mb-6">
+            <svg class="animate-spin h-12 w-12 text-green-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+        </div>
+
+        <h2 class="text-2xl font-bold text-green-600 mb-4">
+            Waiting for Confirmation…
+        </h2>
+
+        <p class="text-gray-600 mb-6">
+            An M-Pesa STK push has been sent to your phone. Please check your device and enter your PIN to complete the payment.
+        </p>
+
+        <a href="{% url 'payment' %}" 
+           class="inline-block bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded-lg transition duration-200">
+            Back to Payment
+        </a>
+    </div>
+
+</body>
+</html>

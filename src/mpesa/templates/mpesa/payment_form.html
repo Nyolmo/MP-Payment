@@ -1,74 +1,157 @@
+<!-- templates/mpesa/payment_form.html -->
 {% load static %}
 
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>M-Pesa Payment</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M-Pesa Payment | Secure Checkout</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdn.tailwindcss.com" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+<body class="bg-gradient-to-br from-green-50 to-emerald-100 min-h-screen flex items-center justify-center p-4">
 
-    <div class="bg-white shadow-xl rounded-2xl p-8 w-full max-w-sm">
-        
-        <h2 class="text-2xl font-bold text-center text-green-600 mb-6">
-           M-PESA PAYMENT
-        </h2>
+<div class="w-full max-w-md">
 
-        <form method="POST" action="" class="space-y-5" onsubmit="showSpinner()">
-            {% csrf_token %}
+    <!-- ======================= WAITING / PENDING STATE ======================= -->
+    {% if waiting %}
+    <div class="bg-white rounded-3xl shadow-2xl p-10 text-center animate-fadeIn">
+        <div class="w-24 h-24 mx-auto mb-8 relative">
+            <div class="absolute inset-0 rounded-full border-8 border-green-200"></div>
+            <div class="absolute inset-0 rounded-full border-8 border-green-500 border-t-transparent animate-spin"></div>
+        </div>
 
-           
-            <div>
-                <label class="block text-gray-700 mb-1 font-medium">Phone Number</label>
-                <input 
-                    type="text"
-                    name="phone"
-                    placeholder="e.g 0712345678"
-                    class="w-full border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none"
-                    required
-                />
+        <h2 class="text-3xl font-bold text-gray-800 mb-3">Waiting for Payment</h2>
+        <p class="text-lg text-gray-600 mb-8">Please enter your M-PESA PIN on your phone</p>
+
+        <div class="bg-gray-50 rounded-2xl p-6 space-y-3 text-left border border-gray-200">
+            <div class="flex justify-between">
+                <span class="text-gray-600">Amount</span>
+                <span class="font-bold text-xl text-green-600">KSh {{ amount }}</span>
             </div>
-
-        
-            <div>
-                <label class="block text-gray-700 mb-1 font-medium">Amount</label>
-                <input 
-                    type="number" 
-                    name="amount" 
-                    placeholder="Amount in KES"
-                    class="w-full border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-green-500 focus:outline-none" 
-                    min="1"
-                    required
-                />
+            <div class="flex justify-between">
+                <span class="text-gray-600">Phone</span>
+                <span class="font-mono font-semibold">{{ phone }}</span>
             </div>
+        </div>
 
-          
-            <button id="payBtn"
-                type="submit"
-                class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-lg transition duration-200 flex items-center justify-center"
-            >
-                <span id="payText">Pay Now</span>
-                <svg id="spinner" class="hidden animate-spin ml-2 h-5 w-5 text-white"
-                     xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" 
-                          d="M4 12a8 8 0 018-8v8H4z">
-                    </path>
-                </svg>
-            </button>
-
-        </form>
+        <p class="text-sm text-gray-500 mt-10">Checking status automatically...</p>
+        <div class="mt-4 flex justify-center space-x-1">
+            <div class="w-2 h-2 bg-green-500 rounded-full animate-bounce"></div>
+            <div class="w-2 h-2 bg-green-500 rounded-full animate-bounce delay-100"></div>
+            <div class="w-2 h-2 bg-green-500 rounded-full animate-bounce delay-200"></div>
+        </div>
     </div>
+
+    <script>
+        const checkoutId = "{{ checkout_id|escapejs }}";
+        let attempts = 0;
+        const maxAttempts = 45;
+
+        function checkStatus() {
+            fetch(`/status/?id=${checkoutId}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === "Success") {
+                        window.location.href = "{% url 'payment_success' %}?receipt=" + (data.receipt || "PAID");
+                    } else if (data.status === "Failed" || attempts >= maxAttempts) {
+                        window.location.href = "{% url 'payment_failed' %}";
+                    }
+                    attempts++;
+                })
+                .catch(() => {
+                    attempts++;
+                    if (attempts >= maxAttempts) window.location.href = "{% url 'payment_failed' %}";
+                });
+        }
+
+        checkStatus();
+        setInterval(checkStatus, 5000);
+    </script>
+
+    <!-- ======================= NORMAL PAYMENT FORM =======================
+    {% else %}
+    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <div class="bg-gradient-to-r from-green-600 to-emerald-600 p-8 text-white text-center">
+            <h1 class="text-3xl font-bold">Complete Payment</h1>
+            <p class="mt-2 opacity-90">Secure M-PESA STK Push</p>
+        </div>
+
+        <div class="p-8">
+            <!-- Success Alert -->
+            {% if successMessage %}
+            <div class="mb-6 p-4 bg-green-50 border border-green-200 text-green-800 rounded-xl text-center font-medium">
+                {{ successMessage }}
+            </div>
+            {% endif %}
+
+            <!-- Error Alert -->
+            {% if errorMessage %}
+            <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-800 rounded-xl text-center font-medium">
+                {{ errorMessage }}
+            </div>
+            {% endif %}
+
+            <form method="POST" class="space-y-6" onsubmit="document.getElementById('payBtn').disabled=true; showSpinner()">
+                {% csrf_token %}
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Phone Number</label>
+                    <input 
+                        type="text" 
+                        name="phone" 
+                        value="{{ phone }}"
+                        placeholder="0729928895 or 2547..."
+                        class="w-full px-5 py-4 border border-gray-300 rounded-xl focus:ring-4 focus:ring-green-500 focus:border-transparent outline-none transition text-lg"
+                        required 
+                    />
+                    <p class="text-xs text-gray-500 mt-2">We'll send STK push to this number</p>
+                </div>
+
+                <div>
+                    <label class="block text-gray-700 font-semibold mb-2">Amount (KES)</label>
+                    <input 
+                        type="number" 
+                        name="amount" 
+                        value="{{ amount }}"
+                        min="1" 
+                        step="1"
+                        placeholder="100"
+                        class="w-full px-5 py-4 border border-gray-300 rounded-xl focus:ring-4 focus:ring-green-500 focus:border-transparent outline-none transition text-lg font-bold"
+                        required 
+                    />
+                </div>
+
+                <button 
+                    id="payBtn"
+                    type="submit"
+                    class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold text-xl py-5 rounded-xl shadow-lg transform transition hover:scale-105 flex items-center justify-center space-x-3"
+                >
+                    <span id="payText">Pay with M-PESA</span>
+                    <svg id="spinner" class="hidden animate-spin h-6 w-6 text-white" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10 stroke="currentColor" stroke-width="4" fill="none"/>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="mt-8 text-center text-sm text-gray-500">
+                Secured by M-PESA • No card details stored
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
 
 <script>
 function showSpinner() {
-    document.getElementById("payText").classList.add("hidden");
-    document.getElementById("spinner").classList.remove("hidden");
-    document.getElementById("payBtn").disabled = true;
+    document.getElementById('payText').classList.add('hidden');
+    document.getElementById('spinner').classList.remove('hidden');
 }
 </script>
 
